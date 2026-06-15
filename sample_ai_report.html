@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI活用による業務効率化レポート｜サンプル</title>
+<style>
+  :root {
+    --primary: #2563eb;
+    --primary-light: #dbeafe;
+    --accent: #059669;
+    --accent-light: #d1fae5;
+    --warn: #dc2626;
+    --warn-light: #fee2e2;
+    --gray-50: #f9fafb;
+    --gray-100: #f3f4f6;
+    --gray-200: #e5e7eb;
+    --gray-600: #4b5563;
+    --gray-800: #1f2937;
+    --gray-900: #111827;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+    color: var(--gray-800);
+    line-height: 1.8;
+    background: var(--gray-50);
+  }
+  .container { max-width: 800px; margin: 0 auto; padding: 20px; }
+
+  /* Header */
+  .report-header {
+    background: linear-gradient(135deg, var(--primary) 0%, #1e40af 100%);
+    color: white;
+    padding: 48px 40px;
+    border-radius: 16px;
+    margin-bottom: 32px;
+  }
+  .report-header h1 { font-size: 26px; margin-bottom: 8px; }
+  .report-header .subtitle { font-size: 14px; opacity: 0.85; }
+  .report-header .meta {
+    margin-top: 20px;
+    font-size: 13px;
+    opacity: 0.75;
+    display: flex;
+    gap: 24px;
+  }
+
+  /* Section */
+  .section {
+    background: white;
+    border-radius: 12px;
+    padding: 32px;
+    margin-bottom: 24px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  }
+  .section h2 {
+    font-size: 20px;
+    color: var(--gray-900);
+    margin-bottom: 16px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--primary);
+    display: inline-block;
+  }
+  .section h3 {
+    font-size: 16px;
+    color: var(--gray-800);
+    margin: 20px 0 10px;
+  }
+  .section p { margin-bottom: 12px; color: var(--gray-600); font-size: 15px; }
+
+  /* Before/After Cards */
+  .ba-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 16px 0;
+  }
+  .ba-card {
+    padding: 20px;
+    border-radius: 10px;
+    font-size: 14px;
+  }
+  .ba-card.before {
+    background: var(--warn-light);
+    border-left: 4px solid var(--warn);
+  }
+  .ba-card.after {
+    background: var(--accent-light);
+    border-left: 4px solid var(--accent);
+  }
+  .ba-card .label {
+    font-weight: 700;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+  }
+  .ba-card.before .label { color: var(--warn); }
+  .ba-card.after .label { color: var(--accent); }
+  .ba-card ul { padding-left: 18px; margin-top: 8px; }
+  .ba-card li { margin-bottom: 4px; }
+
+  /* Metrics */
+  .metrics {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin: 20px 0;
+  }
+  .metric-card {
+    text-align: center;
+    padding: 24px 16px;
+    background: var(--primary-light);
+    border-radius: 10px;
+  }
+  .metric-card .number {
+    font-size: 36px;
+    font-weight: 800;
+    color: var(--primary);
+  }
+  .metric-card .unit {
+    font-size: 14px;
+    color: var(--gray-600);
+    margin-top: 4px;
+  }
+
+  /* Prompt Example */
+  .prompt-box {
+    background: var(--gray-900);
+    color: #e5e7eb;
+    padding: 20px 24px;
+    border-radius: 10px;
+    font-family: "SF Mono", "Fira Code", monospace;
+    font-size: 13px;
+    line-height: 1.7;
+    margin: 16px 0;
+    white-space: pre-wrap;
+    position: relative;
+  }
+  .prompt-box::before {
+    content: "Prompt Example";
+    position: absolute;
+    top: -10px;
+    left: 16px;
+    background: var(--primary);
+    color: white;
+    font-size: 11px;
+    padding: 2px 10px;
+    border-radius: 4px;
+    font-family: "Hiragino Kaku Gothic ProN", sans-serif;
+  }
+
+  /* Tool badges */
+  .tools { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
+  .tool-badge {
+    background: var(--gray-100);
+    border: 1px solid var(--gray-200);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    color: var(--gray-600);
+  }
+
+  /* Flow */
+  .flow {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 16px 0;
+    flex-wrap: wrap;
+  }
+  .flow-step {
+    background: var(--primary-light);
+    color: var(--primary);
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .flow-arrow { color: var(--gray-200); font-size: 20px; }
+
+  /* Table */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 14px;
+  }
+  th {
+    background: var(--gray-100);
+    padding: 10px 14px;
+    text-align: left;
+    font-size: 13px;
+    color: var(--gray-600);
+    border-bottom: 2px solid var(--gray-200);
+  }
+  td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--gray-100);
+  }
+
+  /* Footer */
+  .report-footer {
+    text-align: center;
+    padding: 32px;
+    color: var(--gray-600);
+    font-size: 13px;
+  }
+
+  @media (max-width: 640px) {
+    .ba-grid { grid-template-columns: 1fr; }
+    .metrics { grid-template-columns: 1fr; }
+    .report-header { padding: 32px 24px; }
+    .section { padding: 24px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="report-header">
+    <h1>AI活用による業務効率化レポート</h1>
+    <p class="subtitle">ChatGPT・Claude・Geminiを活用した中小企業の業務改善 3事例</p>
+    <div class="meta">
+      <span>作成者：羽曾部 健介</span>
+      <span>作成日：2026年6月</span>
+      <span>ページ数：全5セクション</span>
+    </div>
+  </div>
+
+  <!-- Executive Summary -->
+  <div class="section">
+    <h2>エグゼクティブサマリー</h2>
+    <p>本レポートでは、ChatGPT・Claude・Geminiなどの生成AIツールを業務に導入し、日常業務の効率化を実現した3つの事例を紹介します。いずれも特別なプログラミングスキルは不要で、プロンプト設計と業務フローの見直しによって大幅な時間短縮を達成しています。</p>
+    <div class="metrics">
+      <div class="metric-card">
+        <div class="number">67%</div>
+        <div class="unit">平均作業時間削減</div>
+      </div>
+      <div class="metric-card">
+        <div class="number">3</div>
+        <div class="unit">導入事例数</div>
+      </div>
+      <div class="metric-card">
+        <div class="number">0円</div>
+        <div class="unit">追加ツール費用</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Case 1 -->
+  <div class="section">
+    <h2>事例1：議事録作成の自動化</h2>
+    <p>週次ミーティングの議事録作成をAIで効率化。録音データの文字起こし→要約→フォーマット整形までを一気通貫で処理。</p>
+
+    <div class="tools">
+      <span class="tool-badge">ChatGPT (GPT-4o)</span>
+      <span class="tool-badge">Whisper API</span>
+      <span class="tool-badge">Googleドキュメント</span>
+    </div>
+
+    <div class="ba-grid">
+      <div class="ba-card before">
+        <div class="label">Before</div>
+        <ul>
+          <li>ミーティング中にメモを取る</li>
+          <li>終了後30〜60分かけて清書</li>
+          <li>フォーマットを毎回手動で整形</li>
+          <li>共有まで平均2時間</li>
+        </ul>
+      </div>
+      <div class="ba-card after">
+        <div class="label">After</div>
+        <ul>
+          <li>録音→文字起こしは自動</li>
+          <li>AIが要点を抽出・構造化</li>
+          <li>テンプレに沿って自動整形</li>
+          <li>共有まで平均15分</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3>処理フロー</h3>
+    <div class="flow">
+      <span class="flow-step">録音</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-step">Whisper文字起こし</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-step">ChatGPTで要約</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-step">テンプレ整形</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-step">共有</span>
+    </div>
+
+    <h3>使用プロンプト（要約部分）</h3>
+    <div class="prompt-box">以下はミーティングの文字起こしです。
+次のフォーマットで議事録を作成してください。
+
+【出力フォーマット】
+■ 日時：
+■ 参加者：
+■ アジェンダ：
+■ 決定事項：（箇条書き）
+■ アクションアイテム：（担当者・期限つき）
+■ 次回予定：
+
+注意：
+- 発言の要点を簡潔にまとめること
+- アクションアイテムは必ず担当者と期限を明記
+- 曖昧な発言は「要確認」と注記
+
+---
+{文字起こしテキスト}</div>
+
+    <table>
+      <tr><th>指標</th><th>Before</th><th>After</th><th>改善率</th></tr>
+      <tr><td>作成時間</td><td>60分</td><td>15分</td><td style="color:var(--accent);font-weight:700">75%削減</td></tr>
+      <tr><td>抜け漏れ</td><td>月2〜3件</td><td>月0件</td><td style="color:var(--accent);font-weight:700">100%改善</td></tr>
+      <tr><td>フォーマット統一</td><td>バラバラ</td><td>完全統一</td><td style="color:var(--accent);font-weight:700">—</td></tr>
+    </table>
+  </div>
+
+  <!-- Case 2 -->
+  <div class="section">
+    <h2>事例2：メール返信文の下書き生成</h2>
+    <p>1日30通以上届く問い合わせメールの返信を、AIで下書き生成。担当者は確認・微調整のみで送信可能に。</p>
+
+    <div class="tools">
+      <span class="tool-badge">Claude 3.5 Sonnet</span>
+      <span class="tool-badge">Gmail</span>
+      <span class="tool-badge">Googleスプレッドシート</span>
+    </div>
+
+    <div class="ba-grid">
+      <div class="ba-card before">
+        <div class="label">Before</div>
+        <ul>
+          <li>1通あたり平均10分で返信作成</li>
+          <li>30通 × 10分 = 300分/日</li>
+          <li>トーンや敬語にばらつき</li>
+          <li>返信漏れが月に数件発生</li>
+        </ul>
+      </div>
+      <div class="ba-card after">
+        <div class="label">After</div>
+        <ul>
+          <li>AIが下書きを即時生成</li>
+          <li>確認・修正のみで1通2分</li>
+          <li>30通 × 2分 = 60分/日</li>
+          <li>トーン統一、返信漏れゼロ</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3>使用プロンプト</h3>
+    <div class="prompt-box">あなたは株式会社○○のカスタマーサポート担当です。
+以下の問い合わせメールに対して、丁寧かつ簡潔な返信文を作成してください。
+
+【トーンルール】
+- ですます調
+- 感謝→回答→次のアクション の順
+- 不明点は「確認のうえ改めてご連絡いたします」で保留
+- 署名は不要
+
+【問い合わせ内容】
+{メール本文}
+
+【参考情報（FAQ）】
+{関連FAQ}</div>
+
+    <table>
+      <tr><th>指標</th><th>Before</th><th>After</th><th>改善率</th></tr>
+      <tr><td>1日の返信作業</td><td>300分</td><td>60分</td><td style="color:var(--accent);font-weight:700">80%削減</td></tr>
+      <tr><td>返信漏れ</td><td>月3〜5件</td><td>月0件</td><td style="color:var(--accent);font-weight:700">100%改善</td></tr>
+      <tr><td>顧客満足度</td><td>3.6/5.0</td><td>4.3/5.0</td><td style="color:var(--accent);font-weight:700">19%向上</td></tr>
+    </table>
+  </div>
+
+  <!-- Case 3 -->
+  <div class="section">
+    <h2>事例3：競合リサーチの効率化</h2>
+    <p>新規事業検討のための競合調査を、AIを活用して体系的に実施。情報収集→分析→レポート化までの工程を大幅に短縮。</p>
+
+    <div class="tools">
+      <span class="tool-badge">Claude 3.5 Sonnet</span>
+      <span class="tool-badge">ChatGPT + Browsing</span>
+      <span class="tool-badge">Notion</span>
+      <span class="tool-badge">Googleスプレッドシート</span>
+    </div>
+
+    <div class="ba-grid">
+      <div class="ba-card before">
+        <div class="label">Before</div>
+        <ul>
+          <li>1社あたり2〜3時間の手作業リサーチ</li>
+          <li>情報の粒度・フォーマットがバラバラ</li>
+          <li>比較表の作成にさらに半日</li>
+          <li>5社調査で合計2〜3日</li>
+        </ul>
+      </div>
+      <div class="ba-card after">
+        <div class="label">After</div>
+        <ul>
+          <li>AIで情報収集→構造化を同時進行</li>
+          <li>統一フォーマットで自動整理</li>
+          <li>比較表をAIが下書き生成</li>
+          <li>5社調査が半日で完了</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3>調査フレームワーク</h3>
+    <div class="prompt-box">以下の企業について、競合分析レポートを作成してください。
+
+【対象企業】{企業名}
+【調査項目】
+1. 基本情報（設立年・従業員数・本社所在地）
+2. 主力サービス・製品（特徴、価格帯）
+3. ターゲット顧客（業種、規模）
+4. 強み（差別化ポイント）
+5. 弱み・課題（レビューやニュースから推測）
+6. 最近の動向（直近1年のプレスリリース等）
+
+【出力形式】
+各項目を表形式でまとめてください。
+情報源が不明な項目は「要確認」と記載。</div>
+
+    <table>
+      <tr><th>指標</th><th>Before</th><th>After</th><th>改善率</th></tr>
+      <tr><td>5社調査</td><td>2〜3日</td><td>半日</td><td style="color:var(--accent);font-weight:700">75%削減</td></tr>
+      <tr><td>レポート品質</td><td>担当者依存</td><td>統一フォーマット</td><td style="color:var(--accent);font-weight:700">—</td></tr>
+      <tr><td>情報の網羅性</td><td>60%</td><td>90%</td><td style="color:var(--accent);font-weight:700">50%向上</td></tr>
+    </table>
+  </div>
+
+  <!-- Summary -->
+  <div class="section">
+    <h2>まとめ：導入のポイント</h2>
+    <table>
+      <tr><th>ポイント</th><th>内容</th></tr>
+      <tr><td><strong>プロンプト設計が鍵</strong></td><td>出力フォーマットを事前に定義することで、後工程の手直しが激減する</td></tr>
+      <tr><td><strong>既存ツールとの組み合わせ</strong></td><td>Google Workspace・Slack・Notionなど既存ツールとの連携で導入コストゼロ</td></tr>
+      <tr><td><strong>段階的な導入</strong></td><td>まず1業務から始め、効果を確認してから横展開するのが成功パターン</td></tr>
+      <tr><td><strong>人間のチェックは必須</strong></td><td>AIの出力はあくまで下書き。最終確認は必ず人間が行う運用設計が重要</td></tr>
+    </table>
+    <p style="margin-top:20px">AI導入は「何を自動化するか」より「どの業務の、どの工程を任せるか」の分解が成功の鍵です。上記3事例はいずれも、業務フローを細分化し、AIが得意な工程（要約・生成・分類）にピンポイントで適用しています。</p>
+  </div>
+
+  <div class="report-footer">
+    <p>本レポートはサンプルです。実際の導入支援では、貴社の業務内容に合わせたカスタマイズ提案を行います。</p>
+    <p style="margin-top:8px">作成者：羽曾部 健介｜お問い合わせ：s1f102501350@toyo.jp</p>
+  </div>
+
+</div>
+</body>
+</html>

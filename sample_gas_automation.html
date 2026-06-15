@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GAS自動化サンプル集｜日報集計 & Slack通知Bot</title>
+<style>
+  :root {
+    --primary: #0d9488;
+    --primary-light: #ccfbf1;
+    --accent: #7c3aed;
+    --accent-light: #ede9fe;
+    --gray-50: #f9fafb;
+    --gray-100: #f3f4f6;
+    --gray-200: #e5e7eb;
+    --gray-600: #4b5563;
+    --gray-800: #1f2937;
+    --gray-900: #111827;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+    color: var(--gray-800);
+    line-height: 1.8;
+    background: var(--gray-50);
+  }
+  .container { max-width: 840px; margin: 0 auto; padding: 20px; }
+
+  .header {
+    background: linear-gradient(135deg, var(--primary) 0%, #0f766e 100%);
+    color: white;
+    padding: 48px 40px;
+    border-radius: 16px;
+    margin-bottom: 32px;
+  }
+  .header h1 { font-size: 24px; margin-bottom: 8px; }
+  .header .subtitle { font-size: 14px; opacity: 0.85; }
+  .header .meta { margin-top: 16px; font-size: 13px; opacity: 0.7; display: flex; gap: 24px; }
+
+  .section {
+    background: white;
+    border-radius: 12px;
+    padding: 32px;
+    margin-bottom: 24px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  }
+  .section h2 {
+    font-size: 20px;
+    margin-bottom: 16px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--primary);
+    display: inline-block;
+  }
+  .section h3 { font-size: 16px; margin: 20px 0 10px; }
+  .section p { margin-bottom: 12px; color: var(--gray-600); font-size: 15px; }
+
+  /* Code Block */
+  .code-block {
+    background: #1e1e2e;
+    color: #cdd6f4;
+    padding: 24px;
+    border-radius: 10px;
+    font-family: "SF Mono", "Fira Code", "Consolas", monospace;
+    font-size: 13px;
+    line-height: 1.6;
+    overflow-x: auto;
+    margin: 16px 0;
+    position: relative;
+  }
+  .code-block::before {
+    content: attr(data-lang);
+    position: absolute;
+    top: 8px;
+    right: 12px;
+    font-size: 11px;
+    color: #6c7086;
+    font-family: "Hiragino Kaku Gothic ProN", sans-serif;
+  }
+  .code-block .comment { color: #6c7086; }
+  .code-block .keyword { color: #cba6f7; }
+  .code-block .string { color: #a6e3a1; }
+  .code-block .func { color: #89b4fa; }
+  .code-block .number { color: #fab387; }
+
+  /* Architecture */
+  .arch-diagram {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin: 24px 0;
+    flex-wrap: wrap;
+  }
+  .arch-box {
+    padding: 14px 20px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    text-align: center;
+    min-width: 120px;
+  }
+  .arch-box.source { background: #dbeafe; color: #1e40af; }
+  .arch-box.process { background: var(--primary-light); color: #0f766e; }
+  .arch-box.output { background: var(--accent-light); color: #5b21b6; }
+  .arch-arrow { color: var(--gray-200); font-size: 24px; }
+
+  /* Feature list */
+  .features {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 16px 0;
+  }
+  .feature-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 16px;
+    background: var(--gray-50);
+    border-radius: 8px;
+    font-size: 14px;
+  }
+  .feature-icon {
+    width: 24px;
+    height: 24px;
+    background: var(--primary-light);
+    color: var(--primary);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 14px;
+  }
+  th {
+    background: var(--gray-100);
+    padding: 10px 14px;
+    text-align: left;
+    font-size: 13px;
+    color: var(--gray-600);
+  }
+  td { padding: 10px 14px; border-bottom: 1px solid var(--gray-100); }
+
+  .note {
+    background: #fffbeb;
+    border-left: 4px solid #f59e0b;
+    padding: 16px 20px;
+    border-radius: 0 8px 8px 0;
+    font-size: 14px;
+    margin: 16px 0;
+  }
+
+  .footer {
+    text-align: center;
+    padding: 32px;
+    color: var(--gray-600);
+    font-size: 13px;
+  }
+
+  @media (max-width: 640px) {
+    .features { grid-template-columns: 1fr; }
+    .header { padding: 32px 24px; }
+    .section { padding: 24px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header">
+    <h1>GAS自動化サンプル集</h1>
+    <p class="subtitle">Googleスプレッドシート × Google Apps Script による業務自動化</p>
+    <div class="meta">
+      <span>作成者：羽曾部 健介</span>
+      <span>作成日：2026年6月</span>
+      <span>サンプル数：2本</span>
+    </div>
+  </div>
+
+  <!-- Sample 1: Daily Report -->
+  <div class="section">
+    <h2>サンプル1：日報自動集計スクリプト</h2>
+    <p>チームメンバーがスプレッドシートに入力した日報データを、毎日18時に自動集計し、サマリーシートを更新するスクリプトです。</p>
+
+    <h3>構成図</h3>
+    <div class="arch-diagram">
+      <div class="arch-box source">📝 日報入力シート<br><small>各メンバーが記入</small></div>
+      <span class="arch-arrow">→</span>
+      <div class="arch-box process">⚙️ GAS<br><small>毎日18時に自動実行</small></div>
+      <span class="arch-arrow">→</span>
+      <div class="arch-box output">📊 サマリーシート<br><small>自動更新</small></div>
+    </div>
+
+    <h3>機能一覧</h3>
+    <div class="features">
+      <div class="feature-item">
+        <div class="feature-icon">✓</div>
+        <div>日付ごとの作業時間を自動合計</div>
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon">✓</div>
+        <div>メンバー別の稼働状況を可視化</div>
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon">✓</div>
+        <div>未入力者を自動検出・ハイライト</div>
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon">✓</div>
+        <div>トリガーで毎日自動実行</div>
+      </div>
+    </div>
+
+    <h3>スクリプト</h3>
+    <div class="code-block" data-lang="Google Apps Script">
+<span class="comment">/**
+ * 日報自動集計スクリプト
+ * トリガー：毎日18:00に実行
+ * 入力シート「日報」→ サマリーシート「集計」に出力
+ */</span>
+
+<span class="keyword">function</span> <span class="func">aggregateDailyReport</span>() {
+  <span class="keyword">const</span> ss = SpreadsheetApp.<span class="func">getActiveSpreadsheet</span>();
+  <span class="keyword">const</span> inputSheet = ss.<span class="func">getSheetByName</span>(<span class="string">'日報'</span>);
+  <span class="keyword">const</span> summarySheet = ss.<span class="func">getSheetByName</span>(<span class="string">'集計'</span>);
+  <span class="keyword">const</span> today = <span class="keyword">new</span> Date();
+  <span class="keyword">const</span> dateStr = Utilities.<span class="func">formatDate</span>(today, <span class="string">'Asia/Tokyo'</span>, <span class="string">'yyyy/MM/dd'</span>);
+
+  <span class="comment">// 日報データを取得（2行目以降、A:日付, B:名前, C:業務内容, D:作業時間）</span>
+  <span class="keyword">const</span> data = inputSheet.<span class="func">getDataRange</span>().<span class="func">getValues</span>();
+  <span class="keyword">const</span> todayData = data.<span class="func">filter</span>(row => {
+    <span class="keyword">if</span> (!(row[<span class="number">0</span>] <span class="keyword">instanceof</span> Date)) <span class="keyword">return false</span>;
+    <span class="keyword">return</span> Utilities.<span class="func">formatDate</span>(row[<span class="number">0</span>], <span class="string">'Asia/Tokyo'</span>, <span class="string">'yyyy/MM/dd'</span>) === dateStr;
+  });
+
+  <span class="comment">// メンバー別に集計</span>
+  <span class="keyword">const</span> summary = {};
+  todayData.<span class="func">forEach</span>(row => {
+    <span class="keyword">const</span> name = row[<span class="number">1</span>];
+    <span class="keyword">if</span> (!summary[name]) {
+      summary[name] = { tasks: [], totalHours: <span class="number">0</span> };
+    }
+    summary[name].tasks.<span class="func">push</span>(row[<span class="number">2</span>]);
+    summary[name].totalHours += Number(row[<span class="number">3</span>]) || <span class="number">0</span>;
+  });
+
+  <span class="comment">// 全メンバーリスト（未入力チェック用）</span>
+  <span class="keyword">const</span> allMembers = [<span class="string">'田中'</span>, <span class="string">'佐藤'</span>, <span class="string">'鈴木'</span>, <span class="string">'高橋'</span>];
+  <span class="keyword">const</span> missing = allMembers.<span class="func">filter</span>(m => !summary[m]);
+
+  <span class="comment">// サマリーシートに出力</span>
+  <span class="keyword">const</span> nextRow = summarySheet.<span class="func">getLastRow</span>() + <span class="number">1</span>;
+  Object.<span class="func">entries</span>(summary).<span class="func">forEach</span>(([name, info], i) => {
+    summarySheet.<span class="func">getRange</span>(nextRow + i, <span class="number">1</span>, <span class="number">1</span>, <span class="number">4</span>).<span class="func">setValues</span>([[
+      dateStr,
+      name,
+      info.tasks.<span class="func">join</span>(<span class="string">' / '</span>),
+      info.totalHours
+    ]]);
+  });
+
+  <span class="comment">// 未入力者がいればセルを赤くハイライト</span>
+  <span class="keyword">if</span> (missing.length > <span class="number">0</span>) {
+    <span class="keyword">const</span> alertRow = summarySheet.<span class="func">getLastRow</span>() + <span class="number">1</span>;
+    summarySheet.<span class="func">getRange</span>(alertRow, <span class="number">1</span>, <span class="number">1</span>, <span class="number">4</span>).<span class="func">setValues</span>([[
+      dateStr, <span class="string">'⚠ 未入力'</span>, missing.<span class="func">join</span>(<span class="string">', '</span>), <span class="string">''</span>
+    ]]);
+    summarySheet.<span class="func">getRange</span>(alertRow, <span class="number">1</span>, <span class="number">1</span>, <span class="number">4</span>)
+      .<span class="func">setBackground</span>(<span class="string">'#fee2e2'</span>);
+  }
+}
+
+<span class="comment">/**
+ * トリガー設定用（初回のみ実行）
+ */</span>
+<span class="keyword">function</span> <span class="func">setDailyTrigger</span>() {
+  ScriptApp.<span class="func">newTrigger</span>(<span class="string">'aggregateDailyReport'</span>)
+    .<span class="func">timeBased</span>()
+    .<span class="func">atHour</span>(<span class="number">18</span>)
+    .<span class="func">everyDays</span>(<span class="number">1</span>)
+    .<span class="func">inTimezone</span>(<span class="string">'Asia/Tokyo'</span>)
+    .<span class="func">create</span>();
+}</div>
+
+    <div class="note">
+      <strong>導入手順：</strong>スプレッドシートの「拡張機能 → Apps Script」からスクリプトを貼り付け → <code>setDailyTrigger()</code> を1回実行するだけで設定完了。
+    </div>
+  </div>
+
+  <!-- Sample 2: Slack Notification -->
+  <div class="section">
+    <h2>サンプル2：フォーム回答→Slack自動通知Bot</h2>
+    <p>Googleフォームに回答が送信されたら、その内容を整形してSlackチャンネルに自動通知するスクリプト。問い合わせ対応や注文管理に活用可能。</p>
+
+    <h3>構成図</h3>
+    <div class="arch-diagram">
+      <div class="arch-box source">📋 Googleフォーム<br><small>顧客が回答</small></div>
+      <span class="arch-arrow">→</span>
+      <div class="arch-box process">⚙️ GAS<br><small>フォーム送信トリガー</small></div>
+      <span class="arch-arrow">→</span>
+      <div class="arch-box output">💬 Slack通知<br><small>指定チャンネルに投稿</small></div>
+    </div>
+
+    <h3>スクリプト</h3>
+    <div class="code-block" data-lang="Google Apps Script">
+<span class="comment">/**
+ * Googleフォーム回答 → Slack通知
+ * トリガー：フォーム送信時
+ */</span>
+
+<span class="keyword">const</span> SLACK_WEBHOOK_URL = <span class="string">'https://hooks.slack.com/services/XXXXX/XXXXX/XXXXX'</span>;
+<span class="keyword">const</span> CHANNEL_NAME = <span class="string">'#問い合わせ通知'</span>;
+
+<span class="keyword">function</span> <span class="func">onFormSubmit</span>(e) {
+  <span class="keyword">const</span> responses = e.namedValues;
+  <span class="keyword">const</span> timestamp = <span class="keyword">new</span> Date().<span class="func">toLocaleString</span>(<span class="string">'ja-JP'</span>, {
+    timeZone: <span class="string">'Asia/Tokyo'</span>
+  });
+
+  <span class="comment">// Slackメッセージを構築</span>
+  <span class="keyword">const</span> blocks = [
+    {
+      type: <span class="string">'header'</span>,
+      text: {
+        type: <span class="string">'plain_text'</span>,
+        text: <span class="string">'📩 新しい問い合わせが届きました'</span>
+      }
+    },
+    {
+      type: <span class="string">'section'</span>,
+      fields: Object.<span class="func">entries</span>(responses).<span class="func">map</span>(([key, val]) => ({
+        type: <span class="string">'mrkdwn'</span>,
+        text: <span class="string">`*${key}*\n${val[0] || '未記入'}`</span>
+      }))
+    },
+    {
+      type: <span class="string">'context'</span>,
+      elements: [{
+        type: <span class="string">'mrkdwn'</span>,
+        text: <span class="string">`受信日時: ${timestamp}`</span>
+      }]
+    }
+  ];
+
+  <span class="comment">// Slack Webhook送信</span>
+  <span class="keyword">const</span> payload = {
+    channel: CHANNEL_NAME,
+    blocks: blocks,
+    text: <span class="string">'新しい問い合わせが届きました'</span>  <span class="comment">// フォールバック</span>
+  };
+
+  UrlFetchApp.<span class="func">fetch</span>(SLACK_WEBHOOK_URL, {
+    method: <span class="string">'post'</span>,
+    contentType: <span class="string">'application/json'</span>,
+    payload: JSON.<span class="func">stringify</span>(payload)
+  });
+}
+
+<span class="comment">/**
+ * トリガー設定（初回のみ）
+ */</span>
+<span class="keyword">function</span> <span class="func">setFormTrigger</span>() {
+  <span class="keyword">const</span> ss = SpreadsheetApp.<span class="func">getActiveSpreadsheet</span>();
+  ScriptApp.<span class="func">newTrigger</span>(<span class="string">'onFormSubmit'</span>)
+    .<span class="func">forSpreadsheet</span>(ss)
+    .<span class="func">onFormSubmit</span>()
+    .<span class="func">create</span>();
+}</div>
+
+    <div class="note">
+      <strong>Webhook URL取得：</strong>Slack管理画面 → App管理 → Incoming Webhooks を有効化し、チャンネルを指定してURLを発行。スクリプト内の <code>SLACK_WEBHOOK_URL</code> を差し替えるだけ。
+    </div>
+
+    <h3>カスタマイズ例</h3>
+    <table>
+      <tr><th>用途</th><th>カスタマイズ内容</th></tr>
+      <tr><td>注文管理</td><td>フォームの「商品名」「数量」フィールドを元にスプレッドシートに在庫反映</td></tr>
+      <tr><td>採用管理</td><td>応募フォーム送信時に担当者にDMで通知</td></tr>
+      <tr><td>日報提出</td><td>フォーム送信後にサンキューメールを自動返信（GmailApp連携）</td></tr>
+      <tr><td>アンケート</td><td>回答数が一定数を超えたら集計レポートを自動生成</td></tr>
+    </table>
+  </div>
+
+  <!-- Tech Stack -->
+  <div class="section">
+    <h2>使用技術・対応可能な範囲</h2>
+    <table>
+      <tr><th>カテゴリ</th><th>対応内容</th></tr>
+      <tr><td>Google Apps Script</td><td>スプレッドシート操作、フォーム連携、メール自動送信、トリガー管理</td></tr>
+      <tr><td>Slack連携</td><td>Webhook通知、チャンネル投稿、リマインダー</td></tr>
+      <tr><td>スプレッドシート</td><td>関数設計、データ整形、条件付き書式、IMPORTRANGE連携</td></tr>
+      <tr><td>Notion</td><td>データベース設計、テンプレート作成、API連携</td></tr>
+      <tr><td>AI連携</td><td>ChatGPT API / Claude APIとGASの組み合わせ（要約・分類の自動化）</td></tr>
+    </table>
+  </div>
+
+  <div class="footer">
+    <p>本資料はポートフォリオ用のサンプルです。ご要件に合わせたスクリプト開発を承ります。</p>
+    <p style="margin-top:8px">作成者：羽曾部 健介｜お問い合わせ：s1f102501350@toyo.jp</p>
+  </div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>業務テンプレート集｜議事録・日報・メール</title>
+<style>
+  :root {
+    --primary: #6d28d9;
+    --primary-light: #ede9fe;
+    --accent: #0891b2;
+    --accent-light: #cffafe;
+    --success: #059669;
+    --success-light: #d1fae5;
+    --gray-50: #f9fafb;
+    --gray-100: #f3f4f6;
+    --gray-200: #e5e7eb;
+    --gray-600: #4b5563;
+    --gray-800: #1f2937;
+    --gray-900: #111827;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+    color: var(--gray-800);
+    line-height: 1.8;
+    background: var(--gray-50);
+  }
+  .container { max-width: 840px; margin: 0 auto; padding: 20px; }
+
+  .header {
+    background: linear-gradient(135deg, var(--primary) 0%, #4c1d95 100%);
+    color: white;
+    padding: 48px 40px;
+    border-radius: 16px;
+    margin-bottom: 32px;
+  }
+  .header h1 { font-size: 24px; margin-bottom: 8px; }
+  .header .subtitle { font-size: 14px; opacity: 0.85; }
+  .header .meta { margin-top: 16px; font-size: 13px; opacity: 0.7; display: flex; gap: 24px; }
+
+  .section {
+    background: white;
+    border-radius: 12px;
+    padding: 32px;
+    margin-bottom: 24px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  }
+  .section h2 {
+    font-size: 20px;
+    margin-bottom: 6px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--primary);
+    display: inline-block;
+  }
+  .section h3 { font-size: 16px; margin: 20px 0 10px; color: var(--gray-800); }
+  .section p { margin-bottom: 12px; color: var(--gray-600); font-size: 15px; }
+  .section-desc { color: var(--gray-600); font-size: 14px; margin-bottom: 20px; }
+
+  /* Template Card */
+  .template {
+    border: 1px solid var(--gray-200);
+    border-radius: 10px;
+    padding: 28px;
+    margin: 20px 0;
+    background: var(--gray-50);
+    font-size: 14px;
+    line-height: 2;
+    white-space: pre-wrap;
+    font-family: "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+  }
+  .template .placeholder {
+    background: #fef3c7;
+    color: #92400e;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 13px;
+  }
+
+  /* Tag */
+  .tags { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
+  .tag {
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .tag.use { background: var(--accent-light); color: #0e7490; }
+  .tag.time { background: var(--success-light); color: #065f46; }
+  .tag.tool { background: var(--primary-light); color: #5b21b6; }
+
+  /* Tips */
+  .tips {
+    background: #f0fdf4;
+    border-left: 4px solid var(--success);
+    padding: 16px 20px;
+    border-radius: 0 8px 8px 0;
+    font-size: 14px;
+    margin: 16px 0;
+  }
+  .tips strong { color: var(--success); }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 14px;
+  }
+  th {
+    background: var(--gray-100);
+    padding: 10px 14px;
+    text-align: left;
+    font-size: 13px;
+  }
+  td { padding: 10px 14px; border-bottom: 1px solid var(--gray-100); }
+
+  .footer {
+    text-align: center;
+    padding: 32px;
+    color: var(--gray-600);
+    font-size: 13px;
+  }
+
+  @media (max-width: 640px) {
+    .header { padding: 32px 24px; }
+    .section { padding: 24px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header">
+    <h1>業務テンプレート集</h1>
+    <p class="subtitle">そのまま使える議事録・日報・ビジネスメールのテンプレート</p>
+    <div class="meta">
+      <span>作成者：羽曾部 健介</span>
+      <span>作成日：2026年6月</span>
+      <span>テンプレート数：6種</span>
+    </div>
+  </div>
+
+  <!-- Template 1: 議事録 -->
+  <div class="section">
+    <h2>1. 議事録テンプレート</h2>
+    <p class="section-desc">週次ミーティングや打ち合わせの記録用。決定事項とアクションアイテムを明確に分離し、後から見返しやすい構成です。</p>
+
+    <div class="tags">
+      <span class="tag use">週次MTG / 打ち合わせ</span>
+      <span class="tag time">記入目安：10分</span>
+      <span class="tag tool">Googleドキュメント / Notion</span>
+    </div>
+
+    <div class="template">━━━━━━━━━━━━━━━━━━━━━━━━
+<strong>議事録</strong>
+━━━━━━━━━━━━━━━━━━━━━━━━
+
+■ 基本情報
+  会議名：<span class="placeholder">〇〇定例ミーティング</span>
+  日　時：<span class="placeholder">2026年○月○日（○） 00:00〜00:00</span>
+  場　所：<span class="placeholder">Zoom / 会議室A</span>
+  参加者：<span class="placeholder">田中、佐藤、鈴木</span>
+  記録者：<span class="placeholder">羽曾部</span>
+
+■ アジェンダ
+  1. <span class="placeholder">前回のアクションアイテム確認</span>
+  2. <span class="placeholder">○○プロジェクト進捗報告</span>
+  3. <span class="placeholder">次回に向けた課題共有</span>
+
+■ 決定事項
+  ・<span class="placeholder">○○の仕様をA案で進める</span>
+  ・<span class="placeholder">リリース日を6/30に確定</span>
+
+■ アクションアイテム
+  ┌──────────┬──────┬──────┐
+  │ 内容            │ 担当    │ 期限    │
+  ├──────────┼──────┼──────┤
+  │ <span class="placeholder">○○の修正</span>      │ <span class="placeholder">田中</span>  │ <span class="placeholder">6/20</span>  │
+  │ <span class="placeholder">△△の確認</span>      │ <span class="placeholder">佐藤</span>  │ <span class="placeholder">6/18</span>  │
+  └──────────┴──────┴──────┘
+
+■ 次回予定
+  日時：<span class="placeholder">2026年○月○日（○） 00:00〜</span>
+  議題：<span class="placeholder">○○レビュー</span></div>
+
+    <div class="tips">
+      <strong>運用Tips：</strong>会議の冒頭で前回のアクションアイテムを確認し、完了/未完了を記録する習慣をつけると、タスクの抜け漏れが激減します。
+    </div>
+  </div>
+
+  <!-- Template 2: 日報 -->
+  <div class="section">
+    <h2>2. 日報テンプレート</h2>
+    <p class="section-desc">1日の業務を簡潔に振り返り、翌日の計画まで含めた日報。5分で書ける分量に抑えています。</p>
+
+    <div class="tags">
+      <span class="tag use">毎日の業務報告</span>
+      <span class="tag time">記入目安：5分</span>
+      <span class="tag tool">Slack / スプレッドシート / Notion</span>
+    </div>
+
+    <div class="template">━━━━━━━━━━━━━━━━━━━━━━━━
+<strong>日報</strong>　<span class="placeholder">2026年○月○日（○）</span>
+━━━━━━━━━━━━━━━━━━━━━━━━
+氏名：<span class="placeholder">羽曾部 健介</span>
+
+■ 本日の業務
+  1. <span class="placeholder">○○案件のリサーチ（2h）</span>
+  2. <span class="placeholder">△△資料の作成（1.5h）</span>
+  3. <span class="placeholder">クライアントMTG参加（1h）</span>
+
+■ 成果・進捗
+  ・<span class="placeholder">○○案件：競合5社のリサーチ完了、比較表を作成</span>
+  ・<span class="placeholder">△△資料：初稿完成、レビュー依頼済み</span>
+
+■ 課題・気づき
+  ・<span class="placeholder">○○のデータ取得に想定より時間がかかった</span>
+  ・<span class="placeholder">△△の方針について確認が必要</span>
+
+■ 明日の予定
+  1. <span class="placeholder">○○レポートの最終仕上げ</span>
+  2. <span class="placeholder">△△のレビュー対応</span>
+
+■ 稼働時間
+  <span class="placeholder">10:00〜18:00（実働7h / 休憩1h）</span></div>
+  </div>
+
+  <!-- Template 3: メール（初回連絡） -->
+  <div class="section">
+    <h2>3. ビジネスメール：初回ご挨拶</h2>
+    <p class="section-desc">新規取引先・クライアントへの初回連絡メール。丁寧かつ簡潔で、次のアクションが明確な構成です。</p>
+
+    <div class="tags">
+      <span class="tag use">新規取引・案件開始時</span>
+      <span class="tag time">記入目安：3分</span>
+    </div>
+
+    <div class="template"><strong>件名：</strong><span class="placeholder">○○の件でのご連絡｜羽曾部 健介</span>
+
+<span class="placeholder">○○株式会社</span>
+<span class="placeholder">○○</span>様
+
+はじめまして。<span class="placeholder">○○</span>にてご連絡いただきました<span class="placeholder">羽曾部 健介</span>と申します。
+このたびは<span class="placeholder">○○の案件</span>にお声がけいただき、ありがとうございます。
+
+<span class="placeholder">ご依頼内容</span>について拝見いたしました。
+<span class="placeholder">○○の対応</span>が可能ですので、ぜひお力になれればと思います。
+
+つきましては、詳細のすり合わせのため、
+下記いずれかの日程でお打ち合わせ（Zoom / Google Meet）は可能でしょうか。
+
+・<span class="placeholder">○月○日（○） 00:00〜00:00</span>
+・<span class="placeholder">○月○日（○） 00:00〜00:00</span>
+・<span class="placeholder">○月○日（○） 00:00〜00:00</span>
+
+ご都合のよい日時をお知らせいただけますと幸いです。
+何卒よろしくお願いいたします。
+
+――――――――――――――
+<span class="placeholder">羽曾部 健介</span>
+Email: <span class="placeholder">s1f102501350@toyo.jp</span>
+――――――――――――――</div>
+  </div>
+
+  <!-- Template 4: メール（納品連絡） -->
+  <div class="section">
+    <h2>4. ビジネスメール：納品連絡</h2>
+    <p class="section-desc">成果物の納品時に送るメール。納品物の内容と確認依頼を明記。</p>
+
+    <div class="tags">
+      <span class="tag use">成果物納品時</span>
+      <span class="tag time">記入目安：3分</span>
+    </div>
+
+    <div class="template"><strong>件名：</strong><span class="placeholder">【納品】○○の件</span>
+
+<span class="placeholder">○○</span>様
+
+お世話になっております。<span class="placeholder">羽曾部</span>です。
+
+ご依頼いただいておりました<span class="placeholder">○○</span>が完成いたしましたので、
+納品させていただきます。
+
+【納品物】
+・<span class="placeholder">○○レポート（PDF）</span>
+・<span class="placeholder">△△データ（スプレッドシート）</span>
+
+【共有方法】
+<span class="placeholder">Googleドライブリンク: https://drive.google.com/...</span>
+
+【補足事項】
+・<span class="placeholder">○○については□□の方針で作成しております</span>
+・<span class="placeholder">ご不明点やご修正がありましたら、お気軽にお知らせください</span>
+
+ご確認のほど、よろしくお願いいたします。</div>
+  </div>
+
+  <!-- Template 5: 進捗報告 -->
+  <div class="section">
+    <h2>5. Slack用：進捗報告テンプレート</h2>
+    <p class="section-desc">Slackで日次・週次の進捗をサッと共有する用。コピペしてそのまま投稿可能。</p>
+
+    <div class="tags">
+      <span class="tag use">Slack / チャット報告</span>
+      <span class="tag time">記入目安：2分</span>
+      <span class="tag tool">Slack / Teams / Chatwork</span>
+    </div>
+
+    <div class="template">📊 <strong>進捗報告</strong>（<span class="placeholder">○/○</span>）
+
+✅ 完了
+・<span class="placeholder">○○リサーチ 5社分完了</span>
+・<span class="placeholder">△△テンプレート初稿作成</span>
+
+🔄 進行中
+・<span class="placeholder">□□レポート作成（60%）→ 明日完了予定</span>
+
+⚠️ 確認事項
+・<span class="placeholder">○○の仕様について確認したいです。お手すきの際にご返信ください</span>
+
+📅 明日の予定
+・<span class="placeholder">□□レポート仕上げ → 納品</span></div>
+  </div>
+
+  <!-- Template 6: タスク管理表 -->
+  <div class="section">
+    <h2>6. タスク管理表（スプレッドシート用）</h2>
+    <p class="section-desc">案件ごとのタスクを管理するためのスプレッドシート構成。ステータスと期限で一覧管理。</p>
+
+    <div class="tags">
+      <span class="tag use">プロジェクト管理</span>
+      <span class="tag tool">Googleスプレッドシート / Notion</span>
+    </div>
+
+    <table>
+      <tr>
+        <th>No.</th><th>タスク名</th><th>担当</th><th>ステータス</th><th>優先度</th><th>期限</th><th>備考</th>
+      </tr>
+      <tr>
+        <td>1</td><td><span class="placeholder">競合リサーチ</span></td><td><span class="placeholder">羽曾部</span></td><td style="color:var(--success);font-weight:600">完了</td><td>高</td><td><span class="placeholder">6/15</span></td><td><span class="placeholder">5社分完了</span></td>
+      </tr>
+      <tr>
+        <td>2</td><td><span class="placeholder">レポート作成</span></td><td><span class="placeholder">羽曾部</span></td><td style="color:#d97706;font-weight:600">進行中</td><td>高</td><td><span class="placeholder">6/18</span></td><td><span class="placeholder">初稿60%</span></td>
+      </tr>
+      <tr>
+        <td>3</td><td><span class="placeholder">クライアントMTG</span></td><td><span class="placeholder">羽曾部</span></td><td style="color:var(--gray-600)">未着手</td><td>中</td><td><span class="placeholder">6/20</span></td><td><span class="placeholder">日程調整中</span></td>
+      </tr>
+    </table>
+
+    <div class="tips">
+      <strong>ステータス運用ルール：</strong>「未着手 → 進行中 → レビュー待ち → 完了」の4段階がおすすめ。週次で棚卸しして「進行中」が5個以上溜まっていたら優先順位を見直す。
+    </div>
+  </div>
+
+  <div class="footer">
+    <p>本テンプレート集はサンプルです。業種・チーム体制に合わせたカスタマイズも承ります。</p>
+    <p style="margin-top:8px">作成者：羽曾部 健介｜お問い合わせ：s1f102501350@toyo.jp</p>
+  </div>
+
+</div>
+</body>
+</html>
